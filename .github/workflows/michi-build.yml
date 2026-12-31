@@ -29,21 +29,24 @@ jobs:
               src.resize((s,s)).save(f)
           for f in glob.glob("**/res/mipmap-anydpi*/ic_launcher*.xml", recursive=True):
               os.remove(f)
-          for f in glob.glob("**/drawable*/*.xml", recursive=True):
-              if "/build/" in f: continue
-              print("dibujo:", f)
+          bitmap = '<?xml version="1.0" encoding="utf-8"?>\n<bitmap xmlns:android="http://schemas.android.com/apk/res/android" android:src="@mipmap/ic_launcher" android:gravity="fill" />\n'
+          for nombre_archivo in ["app_logo_text.xml", "ic_banner_foreground.xml"]:
+              for f in glob.glob("**/drawable*/" + nombre_archivo, recursive=True):
+                  if "/build/" in f: continue
+                  print("antes:", f, open(f, encoding="utf-8").read()[:300])
+                  open(f, "w", encoding="utf-8").write(bitmap)
+                  print("michi en", f)
           nombre = "Michi Satán Ninja"
           for f in glob.glob("**/*.kt", recursive=True):
               if "/build/" in f: continue
               try: t = open(f, encoding="utf-8").read()
               except: continue
               for linea in t.splitlines():
-                  if "logo" in linea.lower():
+                  if "logo" in linea.lower() or "app_logo" in linea.lower():
                       print("logo en codigo:", f, linea.strip()[:160])
               n = t.replace('"Play${', '"'+nombre+'${').replace('" DEBUG"', '""').replace('"Play"', '"'+nombre+'"').replace('"RiPlay"', '"'+nombre+'"')
               if n != t:
                   open(f, "w", encoding="utf-8").write(n)
-                  print("titulo en", f)
           for f in glob.glob("**/strings.xml", recursive=True):
               if "/build/" in f: continue
               try: t = open(f, encoding="utf-8").read()
