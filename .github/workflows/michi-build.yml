@@ -15,8 +15,8 @@ jobs:
       - name: Build APK
         run: |
           chmod +x ./gradlew
-          ./gradlew :composeApp:assembleFullDebug --stacktrace
+          ./gradlew :androidApp:assembleFullDebug --stacktrace
       - uses: actions/upload-artifact@v4
         with:
           name: Michi-Satan-Ninja-Music-APK
-          path: composeApp/build/outputs/apk/**/*.apk
+          path: androidApp/build/outputs/apk/**/*.apk
