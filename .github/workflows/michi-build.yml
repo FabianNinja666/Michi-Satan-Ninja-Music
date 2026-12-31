@@ -12,7 +12,7 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - name: Michi logo
+      - name: Michi logo y nombre
         run: |
           pip install -q pillow
           python3 - << 'PY'
@@ -20,13 +20,25 @@ jobs:
           import glob, os
           src = Image.open("IMG-20261231-WA0013.jpg").convert("RGB")
           sizes = {"mdpi":48,"hdpi":72,"xhdpi":96,"xxhdpi":144,"xxxhdpi":192}
-          files = glob.glob("androidApp/src/main/res/mipmap-*/ic_launcher*.png") + glob.glob("androidApp/src/main/res/mipmap-*/ic_launcher*.webp") + glob.glob("androidApp/src/main/res/drawable*/ic_launcher*.png") + glob.glob("androidApp/src/main/res/drawable*/ic_launcher*.webp")
+          files = []
+          for p in ["**/res/mipmap-*/ic_launcher*.png","**/res/mipmap-*/ic_launcher*.webp","**/res/drawable*/ic_launcher*.png","**/res/drawable*/ic_launcher*.webp"]:
+              files += glob.glob(p, recursive=True)
           for f in files:
+              if "/build/" in f: continue
               s = next((v for k,v in sizes.items() if k in f), 192)
               src.resize((s,s)).save(f)
               print("logo en", f)
-          for f in glob.glob("androidApp/src/main/res/mipmap-anydpi*/ic_launcher*.xml"):
+          for f in glob.glob("**/res/mipmap-anydpi*/ic_launcher*.xml", recursive=True):
               os.remove(f)
+          nombre = "Michi Satán Ninja"
+          for f in glob.glob("**/*.kts", recursive=True) + glob.glob("**/strings.xml", recursive=True) + glob.glob("**/AndroidManifest.xml", recursive=True):
+              if "/build/" in f: continue
+              try: t = open(f, encoding="utf-8").read()
+              except: continue
+              n = t.replace("RiPlay-Debug", nombre).replace("RiPlay Debug", nombre).replace(">RiPlay<", ">"+nombre+"<").replace('"RiPlay"', '"'+nombre+'"').replace("Play DEBUG", nombre)
+              if n != t:
+                  open(f, "w", encoding="utf-8").write(n)
+                  print("nombre en", f)
           PY
       - name: Build APK
         run: |
