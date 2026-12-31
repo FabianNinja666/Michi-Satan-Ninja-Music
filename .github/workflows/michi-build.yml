@@ -35,8 +35,11 @@ jobs:
               if "/build/" in f: continue
               try: t = open(f, encoding="utf-8").read()
               except: continue
-              n = t.replace("RiPlay-Debug", nombre).replace("RiPlay Debug", nombre).replace(">RiPlay<", ">"+nombre+"<").replace('"RiPlay"', '"'+nombre+'"').replace("Play DEBUG", nombre)
-              n = re.sub(r'(name="(?:app_name|appName|title_app)"[^>]*>)(?:Play|RiPlay)(<)', r'\g<1>'+nombre+r'\g<2>', n)
+              for linea in t.splitlines():
+                  if ">Play<" in linea or "DEBUG" in linea:
+                      print("texto sospechoso:", f, linea.strip()[:160])
+              n = t.replace("RiPlay-Debug", nombre).replace("RiPlay Debug", nombre).replace("RiPlay", nombre).replace("Play DEBUG", nombre)
+              n = re.sub(r'(name="(?:app_name|appName|title_app)"[^>]*>)(?:Play|'+nombre+r')(<)', r'\g<1>'+nombre+r'\g<2>', n)
               if n != t:
                   open(f, "w", encoding="utf-8").write(n)
                   print("nombre en", f)
@@ -44,10 +47,10 @@ jobs:
               if "/build/" in f: continue
               try: t = open(f, encoding="utf-8").read()
               except: continue
+              if '"DEBUG"' in t or " DEBUG" in t:
+                  print("DEBUG en:", f)
               bajo = f.lower()
-              if '"Play"' in t:
-                  print("candidato Play:", f)
-              if '"Play"' in t and any(k in bajo for k in ["header","topbar","top_bar","logo","splash","home","main","appbar","toolbar","navigation"]):
+              if '"Play"' in t and any(k in bajo for k in ["header","topbar","top_bar","logo","splash","home","main","appbar","toolbar","navigation","screenloader"]):
                   n = t.replace('"Play"', '"'+nombre+'"').replace('"DEBUG"', '""').replace('" DEBUG"', '""')
                   open(f, "w", encoding="utf-8").write(n)
                   print("titulo en", f)
