@@ -36,9 +36,9 @@ jobs:
               except: continue
               lineas = t.splitlines()
               for i, linea in enumerate(lineas):
-                  if '"Play' in linea or '"RiPlay' in linea:
+                  if '"Play${' in linea or '" DEBUG"' in linea:
                       print("CONTEXTO", f)
-                      for j in range(max(0,i-25), min(len(lineas), i+6)):
+                      for j in range(max(0,i-30), min(len(lineas), i+6)):
                           print(j, lineas[j].strip()[:160])
               n = t.replace('"Play${', '"'+nombre+'${').replace('" DEBUG"', '""').replace('"Play"', '"'+nombre+'"').replace('"RiPlay"', '"'+nombre+'"')
               if n != t:
