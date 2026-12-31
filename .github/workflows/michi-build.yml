@@ -1,0 +1,22 @@
+name: Michi Build
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Build APK
+        run: |
+          chmod +x ./gradlew
+          ./gradlew :composeApp:assembleFullDebug --stacktrace
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Michi-Satan-Ninja-Music-APK
+          path: composeApp/build/outputs/apk/**/*.apk
