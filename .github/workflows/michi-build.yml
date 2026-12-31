@@ -31,15 +31,23 @@ jobs:
           for f in glob.glob("**/res/mipmap-anydpi*/ic_launcher*.xml", recursive=True):
               os.remove(f)
           nombre = "Michi Satán Ninja"
-          for f in glob.glob("**/build.gradle.kts", recursive=True) + glob.glob("**/strings.xml", recursive=True) + glob.glob("**/AndroidManifest.xml", recursive=True):
+          for f in glob.glob("**/strings.xml", recursive=True):
               if "/build/" in f: continue
               try: t = open(f, encoding="utf-8").read()
               except: continue
               for linea in t.splitlines():
                   if ">Play<" in linea or "DEBUG" in linea:
                       print("texto sospechoso:", f, linea.strip()[:160])
-              n = t.replace("RiPlay-Debug", nombre).replace("RiPlay Debug", nombre).replace("RiPlay", nombre).replace("Play DEBUG", nombre)
+              n = t.replace("RiPlay-Debug", nombre).replace("RiPlay", nombre)
               n = re.sub(r'(name="(?:app_name|appName|title_app)"[^>]*>)(?:Play|'+nombre+r')(<)', r'\g<1>'+nombre+r'\g<2>', n)
+              if n != t:
+                  open(f, "w", encoding="utf-8").write(n)
+                  print("nombre en", f)
+          for f in glob.glob("**/build.gradle.kts", recursive=True) + glob.glob("**/AndroidManifest.xml", recursive=True):
+              if "/build/" in f: continue
+              try: t = open(f, encoding="utf-8").read()
+              except: continue
+              n = t.replace("RiPlay-Debug", nombre).replace("RiPlay Debug", nombre).replace(">RiPlay<", ">"+nombre+"<").replace('"RiPlay"', '"'+nombre+'"')
               if n != t:
                   open(f, "w", encoding="utf-8").write(n)
                   print("nombre en", f)
