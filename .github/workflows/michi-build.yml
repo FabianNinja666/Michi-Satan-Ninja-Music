@@ -17,7 +17,7 @@ jobs:
           pip install -q pillow
           python3 - << 'PY'
           from PIL import Image
-          import glob, os
+          import glob, os, re
           src = Image.open("IMG-20261231-WA0013.jpg").convert("RGB")
           sizes = {"mdpi":48,"hdpi":72,"xhdpi":96,"xxhdpi":144,"xxxhdpi":192}
           files = []
@@ -36,6 +36,7 @@ jobs:
               try: t = open(f, encoding="utf-8").read()
               except: continue
               n = t.replace("RiPlay-Debug", nombre).replace("RiPlay Debug", nombre).replace(">RiPlay<", ">"+nombre+"<").replace('"RiPlay"', '"'+nombre+'"').replace("Play DEBUG", nombre)
+              n = re.sub(r'(name="(?:app_name|appName|title_app)"[^>]*>)(?:Play|RiPlay)(<)', r'\g<1>'+nombre+r'\g<2>', n)
               if n != t:
                   open(f, "w", encoding="utf-8").write(n)
                   print("nombre en", f)
@@ -43,8 +44,11 @@ jobs:
               if "/build/" in f: continue
               try: t = open(f, encoding="utf-8").read()
               except: continue
-              if '"DEBUG"' in t and ('"Play"' in t or '"RiPlay"' in t):
-                  n = t.replace('"Play"', '"'+nombre+'"').replace('"RiPlay"', '"'+nombre+'"').replace('"DEBUG"', '""')
+              bajo = f.lower()
+              if '"Play"' in t:
+                  print("candidato Play:", f)
+              if '"Play"' in t and any(k in bajo for k in ["header","topbar","top_bar","logo","splash","home","main","appbar","toolbar","navigation"]):
+                  n = t.replace('"Play"', '"'+nombre+'"').replace('"DEBUG"', '""').replace('" DEBUG"', '""')
                   open(f, "w", encoding="utf-8").write(n)
                   print("titulo en", f)
           PY
