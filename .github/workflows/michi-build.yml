@@ -31,7 +31,7 @@ jobs:
           for f in glob.glob("**/res/mipmap-anydpi*/ic_launcher*.xml", recursive=True):
               os.remove(f)
           nombre = "Michi Satán Ninja"
-          for f in glob.glob("**/*.kts", recursive=True) + glob.glob("**/strings.xml", recursive=True) + glob.glob("**/AndroidManifest.xml", recursive=True):
+          for f in glob.glob("**/build.gradle.kts", recursive=True) + glob.glob("**/strings.xml", recursive=True) + glob.glob("**/AndroidManifest.xml", recursive=True):
               if "/build/" in f: continue
               try: t = open(f, encoding="utf-8").read()
               except: continue
