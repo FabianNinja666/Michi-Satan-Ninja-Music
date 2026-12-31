@@ -29,17 +29,21 @@ jobs:
               src.resize((s,s)).save(f)
           for f in glob.glob("**/res/mipmap-anydpi*/ic_launcher*.xml", recursive=True):
               os.remove(f)
+          bitmap = '<?xml version="1.0" encoding="utf-8"?>\n<bitmap xmlns:android="http://schemas.android.com/apk/res/android" android:src="@mipmap/ic_launcher" android:gravity="fill" />\n'
+          for f in glob.glob("**/drawable*/app_icon.xml", recursive=True):
+              if "/build/" in f: continue
+              open(f, "w", encoding="utf-8").write(bitmap)
+              print("michi en", f)
+          for p in ["**/drawable*/app_icon.png","**/drawable*/app_icon.webp"]:
+              for f in glob.glob(p, recursive=True):
+                  if "/build/" in f: continue
+                  src.resize((512,512)).save(f)
+                  print("michi en", f)
           nombre = "Michi Satán Ninja"
           for f in glob.glob("**/*.kt", recursive=True):
               if "/build/" in f: continue
               try: t = open(f, encoding="utf-8").read()
               except: continue
-              lineas = t.splitlines()
-              for i, linea in enumerate(lineas):
-                  if '"Play${' in linea or '" DEBUG"' in linea:
-                      print("CONTEXTO", f)
-                      for j in range(max(0,i-30), min(len(lineas), i+6)):
-                          print(j, lineas[j].strip()[:160])
               n = t.replace('"Play${', '"'+nombre+'${').replace('" DEBUG"', '""').replace('"Play"', '"'+nombre+'"').replace('"RiPlay"', '"'+nombre+'"')
               if n != t:
                   open(f, "w", encoding="utf-8").write(n)
