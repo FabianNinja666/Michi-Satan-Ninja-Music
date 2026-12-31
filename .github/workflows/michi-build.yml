@@ -39,6 +39,14 @@ jobs:
               if n != t:
                   open(f, "w", encoding="utf-8").write(n)
                   print("nombre en", f)
+          for f in glob.glob("**/*.kt", recursive=True):
+              if "/build/" in f: continue
+              try: t = open(f, encoding="utf-8").read()
+              except: continue
+              if '"DEBUG"' in t and ('"Play"' in t or '"RiPlay"' in t):
+                  n = t.replace('"Play"', '"'+nombre+'"').replace('"RiPlay"', '"'+nombre+'"').replace('"DEBUG"', '""')
+                  open(f, "w", encoding="utf-8").write(n)
+                  print("titulo en", f)
           PY
       - name: Build APK
         run: |
