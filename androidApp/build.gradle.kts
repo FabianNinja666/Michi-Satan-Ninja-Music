@@ -323,14 +323,14 @@ extensions.configure<ApplicationExtension> {
     buildTypes {
         debug {
             applicationIdSuffix = ".debug"
-            manifestPlaceholders["appName"] = "RiPlay DEBUG"
+            manifestPlaceholders["appName"] = "Michi Satan Ninja"
         }
 
         release {
             vcsInfo.include = true
             isMinifyEnabled = true
             isShrinkResources = true
-            manifestPlaceholders["appName"] = "RiPlay"
+            manifestPlaceholders["appName"] = "Michi Satan Ninja"
             signingConfig = signingConfigs.getByName("release")
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
         }
