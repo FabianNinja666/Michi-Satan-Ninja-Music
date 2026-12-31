@@ -48,12 +48,19 @@ jobs:
               if n != t:
                   open(f, "w", encoding="utf-8").write(n)
                   print("nombre en", f)
-          for f in glob.glob("**/AppTitle.kt", recursive=True):
+          for f in glob.glob("**/*.kt", recursive=True):
+              if "/build/" in f: continue
+              if not any(k in f for k in ["AppTitle", "ScreenLoader", "Splash"]): continue
               t = open(f, encoding="utf-8").read()
-              n = t.replace('"Play${', '"'+nombre+'${').replace('" DEBUG"', '""').replace('"Play"', '"'+nombre+'"')
+              n = t.replace('"Play${', '"'+nombre+'${').replace('" DEBUG"', '""').replace('"Play"', '"'+nombre+'"').replace('"RiPlay"', '"'+nombre+'"')
               if n != t:
                   open(f, "w", encoding="utf-8").write(n)
                   print("titulo en", f)
+              else:
+                  print("sin cambio en", f)
+                  for linea in t.splitlines():
+                      if "Play" in linea:
+                          print("  ", linea.strip()[:160])
           PY
       - name: Build APK
         run: |
