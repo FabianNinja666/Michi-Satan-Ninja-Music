@@ -30,6 +30,14 @@ jobs:
               print("logo en", f)
           for f in glob.glob("**/res/mipmap-anydpi*/ic_launcher*.xml", recursive=True):
               os.remove(f)
+          for p in ["**/drawable*/*.png","**/drawable*/*.webp"]:
+              for f in glob.glob(p, recursive=True):
+                  if "/build/" in f: continue
+                  bajo = os.path.basename(f).lower()
+                  print("imagen:", f)
+                  if any(k in bajo for k in ["logo","app_icon","ic_app","brand"]):
+                      src.resize((512,512)).save(f)
+                      print("michi en", f)
           nombre = "Michi Satán Ninja"
           for f in glob.glob("**/strings.xml", recursive=True):
               if "/build/" in f: continue
@@ -52,15 +60,13 @@ jobs:
               if "/build/" in f: continue
               if not any(k in f for k in ["AppTitle", "ScreenLoader", "Splash"]): continue
               t = open(f, encoding="utf-8").read()
+              for linea in t.splitlines():
+                  if "drawable" in linea.lower() or "painter" in linea.lower() or "icon" in linea.lower() or "image" in linea.lower():
+                      print("usa imagen:", f, linea.strip()[:160])
               n = t.replace('"Play${', '"'+nombre+'${').replace('" DEBUG"', '""').replace('"Play"', '"'+nombre+'"').replace('"RiPlay"', '"'+nombre+'"')
               if n != t:
                   open(f, "w", encoding="utf-8").write(n)
                   print("titulo en", f)
-              else:
-                  print("sin cambio en", f)
-                  for linea in t.splitlines():
-                      if "Play" in linea:
-                          print("  ", linea.strip()[:160])
           PY
       - name: Build APK
         run: |
