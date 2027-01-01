@@ -3,6 +3,8 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -61,6 +63,12 @@ jobs:
           ./gradlew :androidApp:assembleFullDebug --stacktrace
           apk=$(find androidApp/build/outputs/apk -name "*.apk" | head -1)
           mv "$apk" "Michi-Satan-Ninja.apk"
+      - name: Publicar Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete v1 --yes --cleanup-tag || true
+          gh release create v1 Michi-Satan-Ninja.apk --title "Michi Satán Ninja" --notes "🥷"
       - uses: actions/upload-artifact@v4
         with:
           name: Michi-Satan-Ninja-Music-APK
