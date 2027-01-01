@@ -36,7 +36,6 @@ jobs:
               except: continue
               if f.endswith("AppTitle.kt"):
                   t = re.sub(r'Button\(\s*iconId = R\.drawable\.app_icon.*?\)\.Draw\(\)', 'Text(text = "🥷", style = AtelierType.hero, modifier = modifier)', t, flags=re.S)
-                  print("ninja puesto")
               n = t.replace('"Play${', '"'+nombre+'${').replace('" DEBUG"', '""').replace('"Play"', '"'+nombre+'"').replace('"RiPlay"', '"'+nombre+'"')
               if n != t:
                   open(f, "w", encoding="utf-8").write(n)
@@ -60,7 +59,9 @@ jobs:
         run: |
           chmod +x ./gradlew
           ./gradlew :androidApp:assembleFullDebug --stacktrace
+          apk=$(find androidApp/build/outputs/apk -name "*.apk" | head -1)
+          mv "$apk" "Michi-Satan-Ninja.apk"
       - uses: actions/upload-artifact@v4
         with:
           name: Michi-Satan-Ninja-Music-APK
-          path: androidApp/build/outputs/apk/**/*.apk
+          path: Michi-Satan-Ninja.apk
